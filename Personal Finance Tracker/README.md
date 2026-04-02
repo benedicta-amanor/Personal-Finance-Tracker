@@ -61,7 +61,6 @@ xdg-open frontend/index.html
 cd frontend && python3 -m http.server 3000
 ```
 
-> **Demo mode:** The frontend works fully offline using sample data. Start the Java backend for live CRUD persistence.
 
 ---
 
@@ -89,6 +88,5 @@ cd frontend && python3 -m http.server 3000
 | Frontend HTML | Semantic HTML5 — zero frameworks |
 | Frontend CSS | Pure CSS3 with custom properties, grid, animations |
 | Frontend JS | Vanilla ES2020+ — zero dependencies |
-| AI | Anthropic Claude API (`claude-sonnet-4-20250514`) |
 | Build | Apache Maven |
 | Fonts | Syne + DM Mono (Google Fonts) |
