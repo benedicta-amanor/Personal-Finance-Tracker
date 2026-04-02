@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinTrack — Personal Finance Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<div class="app">
+
+  <!-- ══════════════════════════════════════════════════════
+       ONBOARDING MODAL (first launch)
+  ══════════════════════════════════════════════════════ -->
+  <div class="onboard-overlay" id="onboardOverlay">
+    <div class="onboard-modal">
+      <div class="onboard-logo">💰</div>
+      <h2 class="onboard-title">Welcome to MonTrack</h2>
+      <p class="onboard-sub">Your personal finance tracker. Let's set up your profile in 30 seconds.</p>
+
+      <div class="onboard-form">
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input class="form-input" id="onboardName" placeholder="e.g. Alex Johnson" type="text"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your Occupation</label>
+          <select class="form-select" id="onboardOccupation">
+            <option value="student">Student</option>
+            <option value="professional">Working Professional</option>
+            <option value="freelancer">Freelancer / Self-employed</option>
+            <option value="family">Managing Family Finances</option>
+            <option value="business">Business Owner</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your Currency</label>
+          <select class="form-select" id="onboardCurrency">
+            <option value="GHS">🇬🇭 GHS — Ghanaian Cedi</option>
+            <option value="USD">🇺🇸 USD — US Dollar</option>
+            <option value="GBP">🇬🇧 GBP — British Pound</option>
+            <option value="EUR">🇪🇺 EUR — Euro</option>
+            <option value="NGN">🇳🇬 NGN — Nigerian Naira</option>
+            <option value="KES">🇰🇪 KES — Kenyan Shilling</option>
+            <option value="ZAR">🇿🇦 ZAR — South African Rand</option>
+            <option value="CAD">🇨🇦 CAD — Canadian Dollar</option>
+            <option value="AUD">🇦🇺 AUD — Australian Dollar</option>
+            <option value="INR">🇮🇳 INR — Indian Rupee</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Profile Avatar</label>
+          <div class="avatar-picker" id="avatarPicker">
+            <button class="avatar-opt active" onclick="pickAvatar('👤',this)">👤</button>
+            <button class="avatar-opt" onclick="pickAvatar('🧑',this)">🧑</button>
+            <button class="avatar-opt" onclick="pickAvatar('👩',this)">👩</button>
+            <button class="avatar-opt" onclick="pickAvatar('👨',this)">👨</button>
+            <button class="avatar-opt" onclick="pickAvatar('🧑‍💼',this)">🧑‍💼</button>
+            <button class="avatar-opt" onclick="pickAvatar('👩‍💼',this)">👩‍💼</button>
+            <button class="avatar-opt" onclick="pickAvatar('🧑‍🎓',this)">🧑‍🎓</button>
+            <button class="avatar-opt" onclick="pickAvatar('👨‍👩‍👧',this)">👨‍👩‍👧</button>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="saveProfile()">Get Started →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════════════════════ -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">💰</div>
+      <h1>Mon<span>Track</span></h1>
+    </div>
+
+    <nav class="nav">
+      <button class="active" onclick="showSection('dashboard',this)">Dashboard</button>
+      <button onclick="showSection('transactions',this)">Transactions</button>
+      <button onclick="showSection('budgets',this)">Budgets</button>
+      <button onclick="showSection('goals',this)">Goals 🎯</button>
+      <button onclick="showSection('debt',this)">Debts 💸</button>
+      <button onclick="showSection('split',this)">Split Bill 🧾</button>
+      <button onclick="showSection('health',this)">Health ❤️</button>
+      <button onclick="showSection('education',this)">Learn 📚</button>
+      <button onclick="showSection('coach',this)">AI Coach 🤖</button>
+    </nav>
+
+    <div class="header-right">
+      <!-- Theme toggle -->
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">🌙</button>
+        </div>
+      </button>
+      <!-- Notifications -->
+      <div class="notif-btn" onclick="toggleNotifPanel()" id="notifBtn" title="Notifications">
+        🔔
+        <span class="notif-badge" id="notifBadge">0</span>
+      </div>
+      <!-- Profile -->
+      <div class="profile-btn" onclick="toggleProfilePanel()" id="profileBtn" title="Profile">
+        <span id="profileAvatar">👤</span>
+      </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════
+       PROFILE PANEL
+  ══════════════════════════════════════════════════════ -->
+  <div class="notif-overlay" id="profileOverlay" onclick="closeProfilePanel(event)">
+    <div class="profile-panel" onclick="event.stopPropagation()">
+      <div class="profile-panel-head">
+        <div class="profile-avatar-lg" id="profileAvatarLg">👤</div>
+        <div>
+          <div class="profile-name" id="profileNameDisplay">—</div>
+          <div class="profile-occupation" id="profileOccDisplay">—</div>
+        </div>
+      </div>
+      <div class="profile-currency-row">
+        <span class="profile-currency-label">Currency</span>
+        <select class="form-select profile-currency-select" id="profileCurrencySelect" onchange="changeCurrency(this.value)">
+          <option value="GHS">🇬🇭 GHS</option>
+          <option value="USD">🇺🇸 USD</option>
+          <option value="GBP">🇬🇧 GBP</option>
+          <option value="EUR">🇪🇺 EUR</option>
+          <option value="NGN">🇳🇬 NGN</option>
+          <option value="KES">🇰🇪 KES</option>
+          <option value="ZAR">🇿🇦 ZAR</option>
+          <option value="CAD">🇨🇦 CAD</option>
+          <option value="AUD">🇦🇺 AUD</option>
+          <option value="INR">🇮🇳 INR</option>
+        </select>
+      </div>
+      <div class="profile-stats">
+        <div class="pstat"><div class="pstat-val" id="pstatTx">0</div><div class="pstat-label">Transactions</div></div>
+        <div class="pstat"><div class="pstat-val" id="pstatGoals">0</div><div class="pstat-label">Goals</div></div>
+        <div class="pstat"><div class="pstat-val" id="pstatDebts">0</div><div class="pstat-label">Debts</div></div>
+      </div>
+      <button class="btn-danger-sm" onclick="resetAllData()">🗑 Reset All Data</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       NOTIFICATION PANEL
+  ══════════════════════════════════════════════════════ -->
+  <div class="notif-overlay" id="notifOverlay" onclick="closeNotifPanel(event)">
+    <div class="notif-panel" onclick="event.stopPropagation()">
+      <div class="notif-head">
+        <span class="notif-head-title">🔔 Notifications</span>
+        <button class="notif-clear" onclick="clearAllNotifs()">Clear all</button>
+      </div>
+      <div class="notif-list" id="notifList">
+        <div class="notif-empty">
+          <div class="notif-empty-icon"></div>
+          <div class="notif-empty-text">You're all caught up!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       MAIN
+  ══════════════════════════════════════════════════════ -->
+  <main>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid stagger">
+      <div class="stat-card income">
+        <div class="stat-label">Total Income</div>
+        <div class="stat-value" id="totalIncome">—</div>
+      </div>
+      <div class="stat-card expense">
+        <div class="stat-label">Total Expenses</div>
+        <div class="stat-value" id="totalExpense">—</div>
+      </div>
+      <div class="stat-card balance">
+        <div class="stat-label">Balance</div>
+        <div class="stat-value" id="balance">—</div>
+        <div class="stat-sub">Net cash flow</div>
+      </div>b
+      <div class="stat-card budleft">
+        <div class="stat-label">Budget Remaining</div>
+        <div class="stat-value stat-value--budget" id="budgetLeft">—</div>
+        <div class="stat-sub" id="budgetLeftLabel">No budget set</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         DASHBOARD
+    ══════════════════════════════════════════════════ -->
+    <section class="section visible" id="section-dashboard">
+      <div id="dashAlerts" class="alert-strip"></div>
+      <div class="content-grid">
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Recent Transactions</span>
+          </div>
+          <div class="tx-list" id="recentList">
+            <div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Loading…</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Spending by Category</span>
+          </div>
+          <div class="chart-wrap" id="categoryChart">
+            <div class="empty"><div class="empty-icon">📊</div><div class="empty-text">Loading…</div></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         TRANSACTIONS
+    ══════════════════════════════════════════════════ -->
+    <section class="section" id="section-transactions">
+      <div class="content-grid">
+
+        <div>
+          <div class="section-header">
+            <span class="section-title">All Transactions</span>
+            <div class="filter-bar">
+              <button class="filter-btn active" onclick="filterTx('all',this)">All</button>
+              <button class="filter-btn" onclick="filterTx('income',this)">Income</button>
+              <button class="filter-btn" onclick="filterTx('expense',this)">Expenses</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="tx-list" id="allTxList">
+              <div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Loading…</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="form-panel">
+            <div class="form-title">Add Transaction</div>
+            <div class="type-toggle">
+              <button class="type-btn active income" id="typeBtnIncome"  onclick="setType('income')">+ Income</button>
+              <button class="type-btn expense"        id="typeBtnExpense" onclick="setType('expense')">− Expense</button>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Description</label>
+              <input class="form-input" id="txDesc" placeholder="e.g. Salary, Rent, Groceries…" type="text"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Amount (<span class="currency-label">GHS</span>)</label>
+              <input class="form-input" id="txAmount" placeholder="0.00" type="number" min="0" step="0.01"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <select class="form-select" id="txCategory">
+                <option value="income">Income</option>
+                <option value="food">Food &amp; Groceries</option>
+                <option value="housing">Housing &amp; Rent</option>
+                <option value="education">Education</option>
+                <option value="transport">Transport</option>
+                <option value="entertainment">Entertainment</option>
+                <option value="health">Health &amp; Medical</option>
+                <option value="utilities">Utilities &amp; Bills</option>
+                <option value="shopping">Shopping &amp; Clothing</option>
+                <option value="savings">Savings &amp; Investment</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date</label>
+              <input class="form-input" id="txDate" type="date"/>
+            </div>
+            <button class="btn-primary" onclick="addTransaction()">Add Transaction</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         BUDGETS
+    ══════════════════════════════════════════════════ -->
+    <section class="section" id="section-budgets">
+      <div class="content-grid">
+
+        <div>
+          <div id="budgetHero" class="budget-hero hidden">
+            <div class="budget-hero-top">
+              <div>
+                <div class="budget-period-badge" id="heroPeriodBadge">📅 Monthly Budget</div>
+                <div class="budget-hero-amount">
+                  <span class="remaining" id="heroRemaining">—</span>
+                  <span class="total-budget"> / <span id="heroTotal">—</span></span>
+                </div>
+                <div class="budget-hero-sub" id="heroSub">remaining in your budget</div>
+              </div>
+              <div class="budget-hero-stats">
+                <div class="bstat"><div class="bstat-val spent" id="heroSpent">—</div><div class="bstat-label">Spent</div></div>
+                <div class="bstat"><div class="bstat-val days"  id="heroDaysLeft">—</div><div class="bstat-label">Days Left</div></div>
+              </div>
+            </div>
+            <div class="budget-main-bar"><div class="budget-main-fill" id="heroBar"></div></div>
+            <div class="budget-bar-labels">
+              <span id="heroCurrSymbol">0</span>
+              <span id="heroBarPct">0% used</span>
+              <span id="heroBarMax">—</span>
+            </div>
+          </div>
+
+          <div id="noBudgetState" class="no-budget-state">
+            <div class="no-budget-icon">🎯</div>
+            <div class="no-budget-title">No Budget Set Yet</div>
+            <div class="no-budget-sub">Choose a period, enter your total budget, and every expense will automatically be deducted from it.</div>
+          </div>
+
+          <div class="panel hidden" id="breakdownPanel">
+            <div class="panel-header"><span class="panel-title">Where Your Budget Is Going</span></div>
+            <div id="breakdownList"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="form-panel">
+            <div class="form-title">Set Your Budget</div>
+            <div class="form-label form-label--spaced">Budget Period</div>
+            <div class="period-pills">
+              <button class="period-pill"       id="pillWeekly"   onclick="setPeriod('weekly',this)">📅 Weekly</button>
+              <button class="period-pill active" id="pillMonthly"  onclick="setPeriod('monthly',this)">🗓 Monthly</button>
+              <button class="period-pill"       id="pillSemester" onclick="setPeriod('semester',this)">📆 Semester</button>
+              <button class="period-pill"       id="pillYearly"   onclick="setPeriod('yearly',this)">🗂 Yearly</button>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Total Budget Amount (<span class="currency-label">GHS</span>)</label>
+              <input class="form-input" id="budgetAmount" placeholder="e.g. 2000.00" type="number" min="0" step="0.01"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Period Start Date</label>
+              <input class="form-input" id="budgetStart" type="date"/>
+            </div>
+            <div class="current-budget-display" id="currentBudgetDisplay">
+              <div class="cbd-label">Currently Active</div>
+              <div class="cbd-row">
+                <span class="cbd-period" id="cbdPeriod">—</span>
+                <span class="cbd-amount" id="cbdAmount">—</span>
+              </div>
+            </div>
+            <button class="btn-primary" onclick="saveBudget()">Save Budget</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         SAVINGS GOALS
+    ══════════════════════════════════════════════════ -->
+    <section class="section" id="section-goals">
+      <div class="content-grid">
+
+        <div>
+          <div class="section-header">
+            <span class="section-title">Savings Goals</span>
+            <span class="goals-summary-text" id="goalsProgress"></span>
+          </div>
+          <div class="goals-grid" id="goalsGrid">
+            <div class="empty"><div class="empty-icon">🎯</div><div class="empty-text">No goals yet — add one!</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="form-panel">
+            <div class="form-title">Create a Savings Goal</div>
+            <div class="form-group">
+              <label class="form-label">Goal Name</label>
+              <input class="form-input" id="goalName" placeholder="e.g. New Laptop, Holiday, Emergency Fund…"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Goal Emoji</label>
+              <div class="emoji-picker" id="emojiPicker">
+                <button onclick="pickEmoji('💻',this)" class="emoji-pick">💻</button>
+                <button onclick="pickEmoji('✈️',this)" class="emoji-pick">✈️</button>
+                <button onclick="pickEmoji('🏠',this)" class="emoji-pick">🏠</button>
+                <button onclick="pickEmoji('📱',this)" class="emoji-pick">📱</button>
+                <button onclick="pickEmoji('🎓',this)" class="emoji-pick">🎓</button>
+                <button onclick="pickEmoji('🚨',this)" class="emoji-pick">🚨</button>
+                <button onclick="pickEmoji('🎮',this)" class="emoji-pick">🎮</button>
+                <button onclick="pickEmoji('🚗',this)" class="emoji-pick">🚗</button>
+                <button onclick="pickEmoji('💍',this)" class="emoji-pick">💍</button>
+                <button onclick="pickEmoji('🎵',this)" class="emoji-pick">🎵</button>
+                <button onclick="pickEmoji('📚',this)" class="emoji-pick">📚</button>
+                <button onclick="pickEmoji('⚽',this)" class="emoji-pick">⚽</button>
+              </div>
+              <input class="form-input" id="goalEmoji" value="💻" placeholder="Or type any emoji"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Target Amount (<span class="currency-label">GHS</span>)</label>
+              <input class="form-input" id="goalTarget" placeholder="e.g. 1200.00" type="number" min="1" step="0.01"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Target Date (optional)</label>
+              <input class="form-input" id="goalDeadline" type="date"/>
+            </div>
+            <button class="btn-primary" onclick="addGoal()">Create Goal</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         DEBT TRACKER
+    ══════════════════════════════════════════════════ -->
+    <section class="section" id="section-debt">
+      <div class="content-grid">
+
+        <div>
+          <!-- Debt summary -->
+          <div class="debt-summary-row">
+            <div class="debt-summary-card owed-to-me">
+              <div class="ds-label">Owed to Me</div>
+              <div class="ds-amount" id="totalOwedToMe">—</div>
+              <div class="ds-sub">People who owe you</div>
+            </div>
+            <div class="debt-summary-card i-owe">
+              <div class="ds-label">I Owe</div>
+              <div class="ds-amount" id="totalIOwe">—</div>
+              <div class="ds-sub">You owe others</div>
+            </div>
+            <div class="debt-summary-card net-position">
+              <div class="ds-label">Net Position</div>
+              <div class="ds-amount" id="debtNetPosition">—</div>
+              <div class="ds-sub">Your debt balance</div>
+            </div>
+          </div>
+
+          <!-- Debt list -->
+          <div class="section-header" style="margin-top:20px">
+            <span class="section-title">All Debts</span>
+            <div class="filter-bar">
+              <button class="filter-btn active" onclick="filterDebts('all',this)">All</button>
+              <button class="filter-btn" onclick="filterDebts('owed_to_me',this)">Owed to Me</button>
+              <button class="filter-btn" onclick="filterDebts('i_owe',this)">I Owe</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div id="debtList">
+              <div class="empty"><div class="empty-icon">💸</div><div class="empty-text">No debts recorded yet</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add debt form -->
+        <div class="panel">
+          <div class="form-panel">
+            <div class="form-title">Record a Debt</div>
+            <div class="type-toggle">
+              <button class="type-btn active income" id="debtBtnOwedToMe" onclick="setDebtType('owed_to_me')">💰 Owed to Me</button>
+              <button class="type-btn expense"       id="debtBtnIOwe"     onclick="setDebtType('i_owe')">💸 I Owe</button>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Person's Name</label>
+              <input class="form-input" id="debtPerson" placeholder="e.g. John, Sarah…" type="text"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Amount (<span class="currency-label">GHS</span>)</label>
+              <input class="form-input" id="debtAmount" placeholder="0.00" type="number" min="0" step="0.01"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Reason</label>
+              <input class="form-input" id="debtReason" placeholder="e.g. Lunch, Borrowed for rent…" type="text"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Due Date (optional)</label>
+              <input class="form-input" id="debtDue" type="date"/>
+            </div>
+            <button class="btn-primary" onclick="addDebt()">Record Debt</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         SPLIT BILL
+    ══════════════════════════════════════════════════ -->
+    <section class="section" id="section-split">
+      <div class="split-layout">
+
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">🧾 Split Bill Calculator</span></div>
+          <div class="form-panel">
+            <div class="form-group">
+              <label class="form-label">Bill Description</label>
+              <input class="form-input" id="splitDesc" placeholder="e.g. Dinner, Trip expenses…"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Total Amount (<span class="currency-label">GHS</span>)</label>
+              <input class="form-input" id="splitTotal" placeholder="0.00" type="number" min="0" step="0.01" oninput="recalcSplit()"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label form-label--spaced">Tip %</label>
+              <div class="tip-btn-row" id="tipBtns">
+                <button onclick="setTip(0,this)"  class="filter-btn active">No tip</button>
+                <button onclick="setTip(5,this)"  class="filter-btn">5%</button>
+                <button onclick="setTip(10,this)" class="filter-btn">10%</button>
+                <button onclick="setTip(15,this)" class="filter-btn">15%</button>
+              </div>
+            </div>
+            <div class="split-result-card hidden" id="splitResultCard">
+              <div class="split-result-title">Each Person Pays</div>
+              <div class="split-each-amount" id="splitEachAmount">0.00</div>
+              <div class="split-each-label"  id="splitEachLabel">— people · 0 total</div>
+              <div class="split-people-list" id="splitPeopleResult"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label form-label--spaced">People Splitting</label>
+              <div id="peopleInputs">
+                <div class="people-input-row">
+                  <input class="form-input" placeholder="Person 1 name (optional)" oninput="recalcSplit()"/>
+                  <button class="remove-person-btn" onclick="removePerson(this)" title="Remove">✕</button>
+                </div>
+                <div class="people-input-row">
+                  <input class="form-input" placeholder="Person 2 name (optional)" oninput="recalcSplit()"/>
+                  <button class="remove-person-btn" onclick="removePerson(this)" title="Remove">✕</button>
+                </div>
+              </div>
+              <button class="add-person-btn" onclick="addPerson()">+ Add Person</button>
+            </div>
+            <button class="split-save-btn" onclick="saveSplit()">💾 Save &amp; Add to Expenses</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-header split-history-header">
+            <span class="section-title">Recent Splits</span>
+            <button class="btn-ghost-small" onclick="clearSplitHistory()">Clear</button>
+          </div>
+          <div class="panel">
+            <div id="splitHistory">
+              <div class="empty"><div class="empty-icon">🧾</div><div class="empty-text">No splits saved yet</div></div>
+            </div>
+          </div>
+          <div class="how-to-box">
+            <div class="section-header"><span class="section-title section-title--sm">How to Use</span></div>
+            <div class="panel">
+              <div class="how-to-list">
+                <div class="how-to-step"><div class="how-to-num how-to-num--blue">1</div><div><div class="how-to-title">Enter the total bill</div><div class="how-to-desc">Type the full amount — tip is added automatically.</div></div></div>
+                <div class="how-to-step"><div class="how-to-num how-to-num--green">2</div><div><div class="how-to-title">Add people's names</div><div class="how-to-desc">Names are optional — the split updates live.</div></div></div>
+                <div class="how-to-step"><div class="how-to-num how-to-num--purple">3</div><div><div class="how-to-title">Save to expenses</div><div class="how-to-desc">Your share is automatically recorded as a transaction.</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         FINANCIAL HEALTH SCORE
+    ══════════════════════════════════════════════════ -->
+    <section class="section" id="section-health">
+      <div class="health-layout">
+        <div>
+          <div class="score-circle-wrap">
+            <div class="score-svg-wrap">
+              <svg class="score-svg" width="160" height="160" viewBox="0 0 160 160">
+                <circle class="score-track" cx="80" cy="80" r="66"/>
+                <circle class="score-fill" id="scoreArc" cx="80" cy="80" r="66"
+                  stroke="var(--accent)" stroke-dasharray="414.69" stroke-dashoffset="414.69"/>
+              </svg>
+              <div class="score-center-text">
+                <div class="score-number" id="scoreNumber">—</div>
+                <div class="score-max">/100</div>
+              </div>
+            </div>
+            <div class="score-grade" id="scoreGrade">Loading…</div>
+            <div class="score-label" id="scoreLabel">—</div>
+            <div class="score-desc"  id="scoreDesc">—</div>
+            <div class="score-history-section">
+              <div class="score-history-label">Score History</div>
+              <div class="score-history-mini" id="scoreHistoryMini"></div>
+            </div>
+          </div>
+          <div class="panel score-legend-panel">
+            <div class="panel-header"><span class="panel-title">What Your Score Means</span></div>
+            <div class="score-legend">
+              <div class="score-legend-item"><div class="score-legend-dot score-legend-dot--green"></div><div class="score-legend-text"><strong class="text-accent">80–100 Excellent:</strong> On track for financial independence</div></div>
+              <div class="score-legend-item"><div class="score-legend-dot score-legend-dot--lime"></div><div class="score-legend-text"><strong class="text-lime">60–79 Good:</strong> Solid habits, room to improve</div></div>
+              <div class="score-legend-item"><div class="score-legend-dot score-legend-dot--amber"></div><div class="score-legend-text"><strong class="text-amber">40–59 Fair:</strong> Some risks to address</div></div>
+              <div class="score-legend-item"><div class="score-legend-dot score-legend-dot--red"></div><div class="score-legend-text"><strong class="text-danger">0–39 Needs Work:</strong> Take action now</div></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="section-header">
+            <span class="section-title">Score Breakdown</span>
+            <button class="btn-recalc" onclick="recalcHealthScore()">↻ Recalculate</button>
+          </div>
+          <div class="score-breakdown" id="scoreBreakdown">
+            <div class="empty"><div class="empty-icon">❤️</div><div class="empty-text">Add transactions to calculate your score</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         EDUCATION / LEARN
+    ══════════════════════════════════════════════════ -->
+    <section class="section" id="section-education">
+      <div class="tip-of-day">
+        <div class="tip-icon">💡</div>
+        <div class="tip-body">
+          <div class="tip-label">Tip of the Day</div>
+          <div class="tip-text" id="tipText">Loading tip…</div>
+          <div class="tip-action" onclick="rotateTip()">Next tip →</div>
+        </div>
+      </div>
+      <div class="section-header">
+        <span class="section-title">Financial Literacy for Everyone</span>
+      </div>
+      <div class="edu-grid" id="eduGrid"></div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         AI COACH
+    ══════════════════════════════════════════════════ -->
+    <section class="section" id="section-coach">
+      <div class="coach-section-header">
+        <span class="section-title section-title--lg">Your Personal Financial Coach</span>
+        <div class="coach-sub">Knows your spending, budget &amp; goals. Ask anything about your finances.</div>
+      </div>
+      <div class="coach-layout">
+        <div class="coach-chat-wrap">
+          <div class="coach-chat-header">
+            <div class="coach-avatar">🤖</div>
+            <div class="coach-header-info">
+              <div class="coach-name">MonCoach AI</div>
+              <div class="coach-status">Online — knows your data</div>
+            </div>
+          </div>
+          <div class="coach-messages" id="coachMessages"></div>
+          <div class="coach-input-area">
+            <textarea class="coach-input" id="coachInput"
+              placeholder="Ask about your spending, savings goals, budget…"
+              rows="1" onkeydown="coachKeyDown(event)" oninput="autoResize(this)"></textarea>
+            <button class="coach-send" id="coachSendBtn" onclick="sendCoachMessage()" title="Send">➤</button>
+          </div>
+        </div>
+        <div>
+          <div class="quick-prompts">
+            <div class="qp-title">Quick Questions</div>
+            <button class="qp-btn" onclick="askQuick('How am I doing with my budget this period?')"><span class="qp-emoji">📊</span><div class="qp-text"><div class="qp-label">Budget Health Check</div><div class="qp-sub">Get an honest review of your spending vs budget</div></div></button>
+            <button class="qp-btn" onclick="askQuick('Where am I overspending and how can I cut back?')"><span class="qp-emoji">✂️</span><div class="qp-text"><div class="qp-label">Find Where to Cut Back</div><div class="qp-sub">Identify your biggest spending leaks</div></div></button>
+            <button class="qp-btn" onclick="askQuick('Create a realistic savings plan for me based on my current income and expenses')"><span class="qp-emoji">🎯</span><div class="qp-text"><div class="qp-label">Build a Savings Plan</div><div class="qp-sub">Get a personalised plan based on your numbers</div></div></button>
+            <button class="qp-btn" onclick="askQuick('What are my top 3 financial risks right now and how do I fix them?')"><span class="qp-emoji">🚨</span><div class="qp-text"><div class="qp-label">Spot My Financial Risks</div><div class="qp-sub">Know what threatens your financial stability</div></div></button>
+            <button class="qp-btn" onclick="askQuick('Give me a practical weekly spending plan based on my budget')"><span class="qp-emoji">📅</span><div class="qp-text"><div class="qp-label">Weekly Spending Plan</div><div class="qp-sub">Break your budget into daily &amp; weekly limits</div></div></button>
+          </div>
+          <div class="qp-title qp-title--insights">Live Insights</div>
+          <div class="coach-insights" id="coachInsights"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Toast stack -->
+<div class="toast-stack" id="toastStack"></div>
+
+<!-- Floating AI Coach button -->
+<button class="float-coach"
+  onclick="showSection('coach', document.querySelector('.nav button:nth-child(9)'))"
+  title="Open AI Coach">
+  <span class="float-coach-icon">🤖</span>
+  <span class="float-coach-label">Ask AI Coach</span>
+  <span class="float-coach-pulse"></span>
+</button>
+
+<!-- Education article modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <span class="modal-emoji" id="modalEmoji"></span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <span class="modal-tag"    id="modalTag"></span>
+      <div class="modal-title"   id="modalTitle"></div>
+      <div class="modal-content" id="modalContent"></div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
